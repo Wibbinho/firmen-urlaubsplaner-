@@ -1,14 +1,11 @@
-// ==========================================
-// 1. FIREBASE CONFIGURATION
-// Ersetze diese Werte mit deinen echten Firebase-Web-App-Daten!
-// ==========================================
 const firebaseConfig = {
-    apiKey: "DEIN_API_KEY",
-    authDomain: "DEIN_PROJECT_ID.firebaseapp.com",
-    projectId: "DEIN_PROJECT_ID",
-    storageBucket: "DEIN_PROJECT_ID.appspot.com",
-    messagingSenderId: "DEINE_SENDER_ID",
-    appId: "DEINE_APP_ID"
+    apiKey: "AIzaSyDf8BKAuxxDViws4NRWbiG-s9HscEg08PQ",
+    authDomain: "firmen-urlaubsplaner.firebaseapp.com",
+    projectId: "firmen-urlaubsplaner",
+    storageBucket: "firmen-urlaubsplaner.firebasestorage.app",
+    messagingSenderId: "1074926375069",
+    appId: "1:1074926375069:web:023d186d8c82945bf9c474",
+    measurementId: "G-BQ1K33SQFR"
 };
 
 // Firebase initialisieren
