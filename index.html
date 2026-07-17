@@ -1,1 +1,70 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Urlaubsplaner 2026–2028 NRW</title>
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Firebase SDKs (v10) via CDN -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        
+        // Macht Firebase-Funktionen global für unsere app.js verfügbar
+        window.firebaseImports = { initializeApp, getFirestore, doc, getDoc, setDoc };
+    </script>
+</head>
+<body>
 
+<header>
+    <h1>Urlaubsplaner NRW</h1>
+    <div class="toolbar">
+        <select id="yearSelect">
+            <option value="2026">2026</option>
+            <option value="2027">2027</option>
+            <option value="2028">2028</option>
+        </select>
+
+        <button class="mode-btn active" data-mode="urlaub">
+            <span class="btn-color" style="background:#22c55e"></span>Urlaub
+        </button>
+        <button class="mode-btn" data-mode="halb">
+            <span class="btn-color" style="background:#facc15"></span>½ Urlaub
+        </button>
+        <button class="mode-btn" data-mode="krank">
+            <span class="btn-color" style="background:#ef4444"></span>Krank
+        </button>
+        <button class="mode-btn" data-mode="reise">
+            <span class="btn-color" style="background:#8b5cf6"></span>Reise
+        </button>
+        <button class="mode-btn" data-mode="home">
+            <span class="btn-color" style="background:#06b6d4"></span>Home
+        </button>
+        <button class="mode-btn" data-mode="seminar">
+            <span class="btn-color" style="background:#fb923c"></span>Seminar
+        </button>
+        <button class="mode-btn" data-mode="sonst">
+            <span class="btn-color" style="background:#94a3b8"></span>Sonst
+        </button>
+        <button class="mode-btn" data-mode="">Löschen</button>
+
+        <button style="background:#fecaca; cursor:default; border-color:#fca5a5;">Feiertag</button>
+        <button style="background:#bfdbfe; cursor:default; border-color:#93c5fd;">Ferien</button>
+
+        <button class="add-btn" id="addEmployeeBtn">+ Mitarbeiter</button>
+        <button id="undoBtn">↶ Undo</button>
+        <button id="redoBtn">↷ Redo</button>
+        <button id="saveBtn">💾 Speichern</button>
+        <button id="loadBtn">🔄 Neu laden</button>
+    </div>
+</header>
+
+<div class="wrapper">
+    <table id="planner"></table>
+</div>
+
+<!-- Unsere Anwendungslogik -->
+<script type="module" src="app.js"></script>
+</body>
+</html>
