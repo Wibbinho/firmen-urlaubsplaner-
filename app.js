@@ -315,17 +315,24 @@ function restoreCells(cells) {
 }
 
 // ==========================================
-// 6. FIREBASE SPEICHER-LOGIK (Ersatz für API)
+// 6. FIREBASE SPEICHER-LOGIK (Korrigiert & Abgesichert)
 // ==========================================
 async function save() {
     updateStats();
+    
+    // Verhindern, dass leere Datenstände aus Versehen über bestehende Jahre gespeichert werden
+    if (!employees || employees.length === 0) {
+        console.warn("Speichern abgebrochen: Keine Mitarbeiter-Daten vorhanden (Schutz vor Überschreiben).");
+        return;
+    }
+
     try {
         const docRef = doc(db, "planner_data", `year_${currentYear}`);
         await setDoc(docRef, {
             employees: employees,
             cells: getCells()
         });
-        console.log("Erfolgreich in Firebase gespeichert!");
+        console.log(`Erfolgreich für das Jahr ${currentYear} in Firebase gespeichert!`);
     } catch (e) {
         console.error("Fehler beim Speichern in Firebase: ", e);
     }
@@ -338,16 +345,24 @@ async function load() {
 
         if (docSnap.exists()) {
             const data = docSnap.data();
-            employees = data.employees || [];
-            build();
-            restoreCells(data.cells || []);
-            updateStats();
-        } else {
-            // Falls das Jahr noch nicht in Firebase existiert, versuchen, Daten aus dem Vorjahr zu ziehen
-            employees = await loadPreviousYearRemaining();
-            build();
-            await save();
+            // Nur laden, wenn auch wirklich Mitarbeiter im Datensatz existieren
+            if (data.employees && data.employees.length > 0) {
+                employees = data.employees;
+                build();
+                restoreCells(data.cells || []);
+                updateStats();
+                console.log(`Daten für ${currentYear} erfolgreich geladen.`);
+                return;
+            }
         }
+        
+        // Falls für das ausgewählte Jahr keine Daten existieren:
+        console.log(`Keine Daten für ${currentYear} gefunden. Versuche Vorjahresdaten zu übernehmen...`);
+        employees = await loadPreviousYearRemaining();
+        build();
+        // Direkt einmalig für das neue Jahr abspeichern
+        await save();
+
     } catch (e) {
         console.error("Fehler beim Laden aus Firebase: ", e);
         employees = defaultEmployees();
@@ -363,16 +378,21 @@ async function loadPreviousYearRemaining() {
 
         if (docSnap.exists()) {
             const data = docSnap.data();
-            return data.employees.map(e => ({
-                name: e.name || "Mitarbeiter",
-                rest: Math.max(0, Number(e.remaining || 0)),
-                yearly: 30,
-                remaining: Math.max(0, Number(e.remaining || 0))
-            }));
+            if (data.employees && data.employees.length > 0) {
+                console.log(`Mitarbeiter aus dem Vorjahr ${prevYear} erfolgreich ermittelt.`);
+                return data.employees.map(e => ({
+                    name: e.name || "Mitarbeiter",
+                    rest: Math.max(0, Number(e.remaining || 0)), // Resturlaub wird zum neuen Resturlaub
+                    yearly: 30, // Standardmäßiger neuer Jahresurlaub
+                    remaining: Math.max(0, Number(e.remaining || 0)) + 30
+                }));
+            }
         }
     } catch (e) {
         console.error("Fehler beim Laden des Vorjahres: ", e);
     }
+    
+    // Fallback falls es auch kein Vorjahr gibt
     return defaultEmployees();
 }
 
@@ -381,9 +401,19 @@ async function loadPreviousYearRemaining() {
 // ==========================================
 document.addEventListener("mouseup", () => { isDragging = false; });
 
+// Hier lag das Problem: Erst sauber speichern, DANN das Jahr ändern und neu laden!
 document.getElementById("yearSelect").addEventListener("change", async e => {
+    // 1. Sichere die aktuellen Daten des alten Jahres
     await save();
+    
+    // 2. Jetzt erst die Variable des Jahres umschalten
     currentYear = parseInt(e.target.value);
+    
+    // 3. Den Planer leeren, damit wir nicht versehentlich Reste anzeigen
+    const planner = document.getElementById("planner");
+    planner.innerHTML = "<tr><td>Lade Daten aus Firebase...</td></tr>";
+    
+    // 4. Daten des neuen Jahres laden
     await load();
 });
 
